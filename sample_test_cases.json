@@ -1,0 +1,262 @@
+[
+    {
+        "id": "test_vkyc_timing_001",
+        "description": "VKYC drop-off due to timing issue",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "A937272",
+                "stage_dropped": "vkyc",
+                "timestamp": "2025-03-14T23:22:00Z",
+                "error_code_history": [
+                    "VKYC_NOT_AVAILABLE"
+                ],
+                "device": "Android",
+                "language": "en"
+            },
+            "query": "Why was my verification not going through last night?"
+        },
+        "expected_chunks": [
+            "chunk_vkyc_timing",
+            "chunk_vkyc_timing_and_availability"
+        ],
+        "expected_reason_contains": [
+            "outside",
+            "hours",
+            "available"
+        ],
+        "expected_steps_contains": [
+            "9am",
+            "11pm"
+        ],
+        "min_confidence": 0.7
+    },
+    {
+        "id": "test_vkyc_queue_002",
+        "description": "VKYC drop-off due to queue full",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "B123456",
+                "stage_dropped": "vkyc",
+                "timestamp": "2025-03-14T18:30:00Z",
+                "error_code_history": [
+                    "VKYC_QUEUE_FULL"
+                ],
+                "device": "iOS",
+                "language": "en"
+            },
+            "query": "I keep getting queue errors"
+        },
+        "expected_chunks": [
+            "chunk_vkyc_common_errors",
+            "chunk_vkyc_troubleshooting"
+        ],
+        "expected_reason_contains": [
+            "queue",
+            "full",
+            "agents"
+        ],
+        "min_confidence": 0.6
+    },
+    {
+        "id": "test_ekyc_mismatch_003",
+        "description": "eKYC failure due to name mismatch",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "C789012",
+                "stage_dropped": "ekyc",
+                "error_code_history": [
+                    "EKYC_MISMATCH"
+                ],
+                "device": "Web",
+                "language": "en"
+            },
+            "query": "Why was my KYC rejected?"
+        },
+        "expected_chunks": [
+            "chunk_ekyc_common_errors",
+            "chunk_faq"
+        ],
+        "expected_reason_contains": [
+            "mismatch",
+            "document",
+            "details"
+        ],
+        "min_confidence": 0.7
+    },
+    {
+        "id": "test_otp_expired_004",
+        "description": "OTP expired during entry",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "D456789",
+                "stage_dropped": "otp",
+                "error_code_history": [
+                    "OTP_EXPIRED"
+                ],
+                "device": "Android",
+                "language": "en"
+            },
+            "query": "My OTP keeps expiring"
+        },
+        "expected_chunks": [
+            "chunk_otp_troubleshooting",
+            "chunk_otp_common_errors"
+        ],
+        "expected_reason_contains": [
+            "expired",
+            "60 seconds"
+        ],
+        "min_confidence": 0.7
+    },
+    {
+        "id": "test_payment_declined_005",
+        "description": "Payment declined by bank",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "E111222",
+                "stage_dropped": "payment",
+                "error_code_history": [
+                    "PAYMENT_BANK_DECLINED"
+                ],
+                "device": "iOS",
+                "language": "en"
+            },
+            "query": "Why was my payment rejected?"
+        },
+        "expected_chunks": [
+            "chunk_payment_common_errors",
+            "chunk_payment_troubleshooting"
+        ],
+        "expected_reason_contains": [
+            "bank",
+            "declined"
+        ],
+        "min_confidence": 0.6
+    },
+    {
+        "id": "test_predict_reason_006",
+        "description": "Predict reason endpoint test",
+        "endpoint": "predict_reason",
+        "request": {
+            "user_state": {
+                "user_id": "F333444",
+                "stage_dropped": "vkyc",
+                "timestamp": "2025-03-14T02:00:00Z",
+                "error_code_history": [
+                    "VKYC_NOT_AVAILABLE"
+                ],
+                "device": "Android",
+                "language": "en"
+            },
+            "query": null
+        },
+        "expected_reason_contains": [
+            "outside",
+            "hours"
+        ],
+        "min_confidence": 0.8
+    },
+    {
+        "id": "test_nudge_hindi_007",
+        "description": "Hindi nudge generation",
+        "endpoint": "nudge_user",
+        "request": {
+            "user_state": {
+                "user_id": "G555666",
+                "stage_dropped": "vkyc",
+                "language": "hi"
+            },
+            "reason": {
+                "predicted_drop_reason": "VKYC attempted outside available hours",
+                "explanation": "VKYC is available only during specific hours.",
+                "steps_to_fix": [
+                    "Retry VKYC between 9am and 11pm"
+                ],
+                "confidence_score": 0.86,
+                "citations": [
+                    "chunk_vkyc_timing"
+                ]
+            }
+        },
+        "expected_language": "hi",
+        "expected_nudge_contains": [
+            "वीडियो",
+            "KYC"
+        ]
+    },
+    {
+        "id": "test_no_query_008",
+        "description": "Proactive drop-off recovery without query",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "H777888",
+                "stage_dropped": "ekyc",
+                "error_code_history": [
+                    "EKYC_DOCUMENT_UNREADABLE"
+                ],
+                "device": "Android",
+                "language": "en"
+            }
+        },
+        "expected_reason_contains": [
+            "document",
+            "quality",
+            "image"
+        ],
+        "min_confidence": 0.6
+    },
+    {
+        "id": "test_low_confidence_009",
+        "description": "Low confidence fallback",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "I999000",
+                "stage_dropped": "unknown_stage",
+                "error_code_history": [
+                    "UNKNOWN_ERROR"
+                ],
+                "device": "Desktop",
+                "language": "en"
+            },
+            "query": "Something went wrong"
+        },
+        "expected_fallback": true,
+        "expected_message_contains": [
+            "not fully sure",
+            "contact support"
+        ]
+    },
+    {
+        "id": "test_multiple_errors_010",
+        "description": "Multiple error codes in history",
+        "endpoint": "chat",
+        "request": {
+            "user_state": {
+                "user_id": "J121314",
+                "stage_dropped": "vkyc",
+                "timestamp": "2025-03-14T14:00:00Z",
+                "error_code_history": [
+                    "VKYC_CONNECTION_FAILED",
+                    "VKYC_QUEUE_FULL",
+                    "VKYC_AGENT_UNAVAILABLE"
+                ],
+                "device": "Android",
+                "language": "en"
+            },
+            "query": "I've tried multiple times but can't complete video KYC"
+        },
+        "expected_reason_contains": [
+            "queue",
+            "agents",
+            "connection"
+        ],
+        "min_confidence": 0.6
+    }
+]

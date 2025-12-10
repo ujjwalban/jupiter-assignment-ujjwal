@@ -1,0 +1,19 @@
+# Funnel Drop Chatbot Dependencies
+
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.5.0
+python-dotenv>=1.0.0
+
+# Gemini LLM (used when GEMINI_API_KEY is set)
+google-generativeai>=0.3.0
+
+# Optional: For other LLM/Embedding clients (uncomment as needed)
+# openai>=1.3.0
+# anthropic>=0.7.0
+# sentence-transformers>=2.2.0
+
+# Optional: For production vector stores (uncomment as needed)
+# pinecone-client>=2.2.0
+# qdrant-client>=1.6.0
+

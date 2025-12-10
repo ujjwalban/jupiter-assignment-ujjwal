@@ -1,0 +1,221 @@
+# Funnel Drop Recovery Guide
+
+This document serves as the knowledge base for the Funnel Drop Chatbot.
+It contains funnel stages, drop-off reasons, error patterns, operational constraints, and troubleshooting guides.
+
+---
+
+## VKYC (Video KYC) Stage
+
+### VKYC Overview
+Video KYC (VKYC) is the video-based verification process where a user connects with a verification agent via video call. The agent verifies the user's identity by checking their PAN card and asking verification questions.
+
+### VKYC Timing and Availability
+VKYC service operates within specific hours:
+- **Available**: 9:00 AM to 11:00 PM IST (Indian Standard Time)
+- **Best availability**: 12:00 PM to 6:00 PM IST (fewer queues, more agents)
+- **Peak hours**: 6:00 PM to 9:00 PM IST (longer wait times possible)
+- **Not available**: 11:00 PM to 9:00 AM IST
+
+**Important**: Attempting VKYC outside these hours will result in VKYC_NOT_AVAILABLE error.
+
+### VKYC Requirements
+Before starting VKYC, users should have:
+1. Original PAN card (physical card preferred)
+2. Good lighting in the room
+3. Stable internet connection (WiFi recommended)
+4. Pen and paper ready (agent may ask to write verification code)
+5. Quiet environment for clear audio
+
+### VKYC Common Errors
+| Error Code | Description | Common Cause |
+|------------|-------------|--------------|
+| VKYC_NOT_AVAILABLE | Service is offline | Attempted outside 9am-11pm hours |
+| VKYC_QUEUE_FULL | Too many users waiting | High traffic period, try later |
+| VKYC_CONNECTION_FAILED | Video call disconnected | Network issues, unstable internet |
+| VKYC_AGENT_UNAVAILABLE | No agents available | Peak hours, agent capacity reached |
+| VKYC_TIMEOUT | Call duration exceeded | Session took too long |
+| VKYC_VERIFICATION_FAILED | Agent could not verify | Document issues or mismatch |
+
+### VKYC Troubleshooting
+If you encounter VKYC issues:
+1. **Check timing**: Ensure you're attempting between 9am and 11pm IST
+2. **Prefer off-peak hours**: Try between 12pm-6pm for faster connections
+3. **Check internet**: Use WiFi with stable connectivity (minimum 1 Mbps)
+4. **Prepare documents**: Keep PAN card and pen/paper ready
+5. **Good lighting**: Ensure your face and documents are clearly visible
+6. **Retry after waiting**: If queue is full, wait 15-30 minutes
+
+---
+
+## eKYC (Document KYC) Stage
+
+### eKYC Overview
+Electronic KYC (eKYC) is the document-based verification process. Users upload photos or scans of their identity documents (PAN, Aadhaar, etc.) which are verified against their entered details.
+
+### eKYC Document Requirements
+Accepted documents:
+- **Mandatory**: PAN Card
+- **Identity proof** (any one): Aadhaar Card, Passport, Voter ID, Driving License
+- **Address proof** (if different from identity): Utility bill, Bank statement, Rental agreement
+
+Document quality requirements:
+- Clear, readable image (no blur)
+- All four corners visible
+- No glare or shadows
+- Color images preferred
+- Recent documents (not expired)
+
+### eKYC Common Errors
+| Error Code | Description | Common Cause |
+|------------|-------------|--------------|
+| EKYC_DOCUMENT_UNREADABLE | Image quality too poor | Blurry, dark, or glared image |
+| EKYC_MISMATCH | Details don't match | Name/DOB mismatch between sources |
+| EKYC_INVALID_DOCUMENT | Document not accepted | Wrong document type or expired |
+| EKYC_EXPIRED | Document has passed validity | Expired passport/driving license |
+| EKYC_PARTIAL_VISIBLE | Document not fully captured | Corners cut off in image |
+| EKYC_DUPLICATE | Document already used | Another account exists with same ID |
+
+### eKYC Troubleshooting
+1. **Ensure clarity**: Take photos in good lighting, avoid shadows
+2. **Show full document**: All corners and edges must be visible
+3. **Match details exactly**: Name, DOB must match what you entered
+4. **Use original documents**: Photocopies are not accepted
+5. **Check expiry**: Ensure documents are still valid
+6. **Retry with different document**: If one fails, try alternate ID proof
+
+---
+
+## OTP Activation Stage
+
+### OTP Overview
+One-Time Password (OTP) verification confirms the user's mobile number. An OTP is sent via SMS and must be entered within a time limit.
+
+### OTP Process
+1. System sends 6-digit OTP to registered mobile number
+2. OTP is valid for 60 seconds (may vary)
+3. User enters OTP in the app
+4. Maximum 3-5 OTP requests allowed per session/hour
+5. After limit, cooldown period of 2-5 minutes applies
+
+### OTP Common Errors
+| Error Code | Description | Common Cause |
+|------------|-------------|--------------|
+| OTP_EXPIRED | OTP not entered in time | Took more than 60 seconds |
+| OTP_INVALID | Wrong OTP entered | Typo or wrong code |
+| OTP_LIMIT_EXCEEDED | Too many OTP requests | Need to wait for cooldown |
+| OTP_DELIVERY_FAILED | SMS not received | Network issues, DND enabled |
+| OTP_ALREADY_USED | OTP used before | Tried to reuse old OTP |
+
+### OTP Troubleshooting
+1. **Check quickly**: Enter OTP within 60 seconds of receiving
+2. **Verify carefully**: Double-check all 6 digits
+3. **Request fresh OTP**: If expired, request new OTP (don't reuse)
+4. **Check SMS inbox**: OTP may be in SMS, not notification
+5. **Wait for cooldown**: If limit exceeded, wait 2-5 minutes
+6. **Check DND settings**: Disable DND if not receiving OTPs
+7. **Verify mobile number**: Ensure registered number is correct
+
+---
+
+## Payment Stage
+
+### Payment Overview
+The payment stage involves processing the initial account funding or subscription fee. Various payment methods may be supported.
+
+### Payment Methods
+Common supported methods:
+- UPI (Google Pay, PhonePe, Paytm)
+- Net Banking
+- Debit Card
+- Credit Card
+- NEFT/IMPS transfers
+
+### Payment Common Errors
+| Error Code | Description | Common Cause |
+|------------|-------------|--------------|
+| PAYMENT_INSUFFICIENT_FUNDS | Not enough balance | Account balance too low |
+| PAYMENT_BANK_DECLINED | Bank rejected transaction | Bank-side restrictions |
+| PAYMENT_TIMEOUT | Transaction timed out | Network delay or bank processing |
+| PAYMENT_DAILY_LIMIT | Daily limit exceeded | Crossed daily transaction limit |
+| PAYMENT_INVALID_DETAILS | Wrong payment details | Incorrect card/account info |
+| PAYMENT_3DS_FAILED | 3D Secure verification failed | OTP or authentication issue |
+
+### Payment Troubleshooting
+1. **Check balance**: Ensure sufficient funds (include processing fees)
+2. **Verify limits**: Check daily/per-transaction limits with bank
+3. **Contact bank**: If declined, ask bank about restrictions
+4. **Try different method**: Switch UPI/Card/NetBanking
+5. **Retry after timeout**: Wait a minute and retry
+6. **Check card validity**: Ensure card is not expired or blocked
+
+---
+
+## Frequently Asked Questions
+
+### Why was my KYC rejected?
+KYC rejection can happen due to:
+- **Document quality issues**: Blurry, dark, or incomplete images
+- **Information mismatch**: Name/DOB different across documents
+- **Expired documents**: ID proof no longer valid
+- **Technical issues**: System couldn't process verification
+- **Timing (VKYC)**: Attempted outside service hours
+
+**Solution**: Review the specific error, prepare documents properly, and retry during optimal times (12pm-6pm for VKYC).
+
+### How do I retry after a failed verification?
+1. Wait for any cooldown period to expire (usually 30 minutes)
+2. Review the error message for specific guidance
+3. Prepare all required documents
+4. Ensure good internet connectivity
+5. For VKYC, attempt during 12pm-6pm for best results
+6. Follow all document requirements carefully
+
+### What documents do I need for verification?
+**Mandatory**:
+- PAN Card (physical or digital)
+
+**Identity Proof** (any one):
+- Aadhaar Card
+- Passport
+- Voter ID
+- Driving License
+
+**Address Proof** (if address differs from ID):
+- Recent utility bill (< 3 months old)
+- Bank statement
+- Rental agreement
+
+### Is my data secure?
+Yes, all verification data is:
+- Encrypted during transmission (SSL/TLS)
+- Stored securely following RBI guidelines
+- Used only for verification purposes
+- Subject to data protection policies
+
+### Contact Support
+If issues persist after following troubleshooting steps:
+- **Email**: support@example.com
+- **Phone**: 1800-XXX-XXXX (9am-6pm IST, Mon-Sat)
+- **In-app chat**: Available 24/7
+- **Response time**: Usually within 24 hours for email
+
+---
+
+## Agent Call Scripts (Internal)
+
+### Opening Script
+"Hello [Customer Name], thank you for calling. I can see you were trying to complete your [stage] verification. Let me help you with that. Can you tell me what happened?"
+
+### VKYC Issue Script
+"I understand you faced an issue with video KYC. Let me check... I can see you attempted at [time]. Please note that our video verification is available from 9 AM to 11 PM. For the best experience, I'd recommend trying between 12 PM and 6 PM when we have more agents available. Do you have your PAN card and a pen/paper ready for when you retry?"
+
+### Document Issue Script
+"I see your documents couldn't be verified. The most common reasons are image quality or information mismatch. I'd suggest:
+1. Take a fresh photo in good lighting
+2. Make sure all corners are visible
+3. Verify the name exactly matches
+Would you like to try again now?"
+
+### Empathetic Closing
+"I completely understand this can be frustrating. These technical issues happen sometimes and it's not your fault. We're here to help you complete this process smoothly. Is there anything else I can assist you with today?"
